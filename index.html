@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio Virtual de Fricción</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+
+    <header>
+        <h1>LABORATORIO VIRTUAL DE FRICCIÓN</h1>
+    <h2>Coeficiente de Fricción y Ángulo Crítico de Deslizamiento en Planos Inclinados</h2>
+    <div class="header-icons">
+        <i class="fas fa-user" id="btnUsuario" style="cursor: pointer;" title="Acceso de Usuario"></i>
+        <i class="fas fa-info-circle" id="btnInfo" style="cursor: pointer;"></i>
+        <i class="fas fa-trophy" id="btnCopa" style="cursor: pointer;"></i>
+        <i class="fas fa-cog" id="btnConfig" style="cursor: pointer;"></i>
+    </div>
+    </header>
+
+    <div class="main-container">
+        <aside class="left-panel">
+            <div class="card">
+                <h3>OBJETO</h3>
+                <select id="objeto">
+                    <option value="caja" selected>📦 Caja (50 kg)</option>
+                    <option value="persona">👤 Persona (70 kg)</option>
+                    <option value="barril">🛢️ Barril (80 kg)</option>
+                    <option value="bicicleta">🚲 Bicicleta (15 kg)</option>
+                    <option value="auto">🚗 Auto (1200 kg)</option>
+                    <option value="incognita">❓ Masa Incógnita</option>
+                </select>
+            </div>
+
+            <div class="card" id="cardMasa">
+                <h3>MASA (kg)</h3>
+                <input type="number" id="masa" value="50" min="0.1" step="0.1">
+                <input type="range" id="masaRange" min="1" max="2000" value="50">
+            </div>
+
+            <div class="card">
+                <h3>COEFICIENTE DE FRICCIÓN (μ)</h3>
+                <input type="number" step="0.01" id="mu" value="0.45">
+                <input type="range" id="muRange" min="0.05" max="1" step="0.01" value="0.45">
+            </div>
+
+            <div class="botones">
+                <button id="iniciar">▶INICIAR</button>
+                <button id="pausar">⏸PAUSAR</button>
+                <button id="reiniciarDeslizamiento" style="background: #2196F3;">🔄REINICIAR DESLIZAMIENTO</button>
+                <button id="reiniciar">🧹REINICIAR TODO</button>
+            </div>
+        </aside>
+
+        <section class="simulation-area">
+            <div class="clima">
+                <button id="btnSol" class="active">☀️ SOLEADO</button>
+                <button id="btnLluvia">🌧️ LLUVIA</button>
+                <button id="btnNieve">❄️ NIEVE</button>
+            </div>
+
+            <div class="escenario">
+                <img id="cientifico" src="assets/cientifico.png" alt="Científico">
+                
+                <div id="contenedorPlano">
+                    <div id="plano">
+                        <div id="objetoContenedor">
+                            <img id="objetoVisual" src="assets/caja.png" alt="objeto">
+                            <div class="sistema-fuerzas">
+                                <div class="vector v-normal" id="vNormal"><span class="label">N</span></div>
+                                <div class="vector v-friccion" id="vFriccion"><span class="label">Ff</span></div>
+                                <div class="vector v-paralela" id="vParalela"><span class="label">Fp</span></div>
+                                <div class="vector v-peso" id="vPeso"><span class="label">W</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transportador">
+                    <div class="dial">
+                        <div id="aguja"></div>
+                    </div>
+                    <div class="angulo-digital">
+                        <span>ÁNGULO</span>
+                        <div id="anguloDisplay">20.0°</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <aside class="right-panel">
+            <div class="card">
+                <h3>GRAVEDAD</h3>
+                <select id="planeta">
+                    <option value="9.81" selected>🌍 Tierra (9.81 m/s²)</option>
+                    <option value="1.62">🌙 Luna (1.62 m/s²)</option>
+                    <option value="3.71">🔴 Marte (3.71 m/s²)</option>
+                    <option value="24.79">🪐 Júpiter (24.79 m/s²)</option>
+                </select>
+            </div>
+
+            <div class="card">
+                <h3>SUPERFICIE</h3>
+                <select id="superficie">
+                    <option value="0.45" selected>Asfalto (μ = 0.45)</option>
+                    <option value="0.60">Césped (μ = 0.60)</option>
+                    <option value="0.70">Arena (μ = 0.70)</option>
+                    <option value="0.10">Hielo (μ = 0.10)</option>
+                    <option value="0.50">Madera (μ = 0.50)</option>
+                </select>
+            </div>
+
+            <div class="card">
+                <h3>ÁNGULO</h3>
+                <input type="number" id="angulo" value="0" min="0" max="90" step="1">
+                <input type="range" id="anguloRange" value="0" min="0" max="90" step="1">
+            </div>
+
+            <div class="card estado">
+                <h3>ESTADO</h3>
+                <div class="estado-contenedor">
+                    <span id="indicadorColor" class="estable"></span>
+                    <p id="estadoTexto">ESTABLE</p>
+                </div>
+            </div>
+
+            <div class="card riesgo">
+                <h3>RIESGO DE DESLIZAMIENTO</h3>
+                <div class="contenedor-barra-riesgo">
+                    <div class="labels-riesgo">
+                        <span>BAJO</span><span>MEDIO</span><span>ALTO</span>
+                    </div>
+                    <div class="barra-riesgo"></div>
+                    <div id="nivelRiesgo" class="puntero-riesgo"></div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <footer class="seccion-inferior">
+        <div class="datos">
+    <div class="dato block-w"><span>PESO (W)</span><p id="peso">0.0 N</p></div>
+    <div class="dato block-n"><span>NORMAL (N)</span><p id="normal">0.0 N</p></div>
+    <div class="dato block-ff"><span>FRICCIÓN (Ff)</span><p id="friccion">0.0 N</p></div>
+    <div class="dato block-fp"><span>PARALELA (Fp)</span><p id="paralela">0.0 N</p></div>
+    <div class="dato block-cr"><span>ÁNGULO CRÍTICO</span><p id="anguloCritico">0.00°</p></div>
+    <div class="dato block-tiempo" style="border-left-color: #00bcd4;">
+        <span>TIEMPO DE CAÍDA</span>
+        <p id="cronometro">0.00 s</p>
+    </div>
+</div>
+
+        <div class="dashboard-split">
+            <div class="grafica-panel">
+                <h3>FUERZA DE FRICCIÓN vs ÁNGULO</h3>
+                <div class="wrapper-canvas">
+                    <canvas id="grafico"></canvas>
+                </div>
+            </div>
+            
+            <div class="guia-panel">
+    <h3>📋 Guía y Registro</h3>
+    <div class="lista-pasos">
+        <div class="paso-item">
+            <i class="fas fa-info-circle"></i>
+            <p>Selecciona un objeto, superficie y gravedad.</p>
+        </div>
+        <div class="paso-item">
+            <i class="fas fa-angle-double-right"></i>
+            <p>Ajusta el ángulo del plano inclinado.</p>
+        </div>
+    </div>
+
+    <h3 style="margin-top: 15px; border-top: 1px solid #0e2b52; padding-top: 10px;">🏆 Historial de Retos</h3>
+    <div id="historialRetos" class="contenedor-historial">
+        <p class="historial-vacio">Aún no has realizado desafíos en esta sesión.</p>
+    </div>
+</div>
+    </footer>
+
+
+    <div id="modalCopa" class="modal-desafio">
+        <div class="modal-contenido">
+            <span id="cerrarCopa" class="cerrar-btn">&times;</span>
+            <h2>🏆 MODO DESAFÍO: RETOS DE FRICCIÓN</h2>
+            <p class="subtitulo-desafio">Demuestra tus conocimientos calculando la física exacta.</p>
+            
+            <div class="tarjeta-puntuacion">
+                <span>PUNTUACIÓN ACTUAL: <strong id="puntosActuales">0</strong> pts</span>
+            </div>
+
+            <div class="caja-reto">
+                <h3>🎯 Tu Reto Actual:</h3>
+                <p id="textoReto">Cargando desafío...</p>
+            </div>
+
+            <div class="zona-respuesta">
+                <label for="respuestaUsuario">Introduce tu respuesta calculada:</label>
+                <div class="input-grupo-reto">
+                    <input type="number" id="respuestaUsuario" placeholder="Ej: 25.5" step="0.01">
+                    <span id="unidadReto">°</span>
+                </div>
+                <button id="btnVerificarReto">🚀 Verificar Respuesta</button>
+            </div>
+
+            <p id="feedbackReto" class="feedback-oculto"></p>
+        </div>
+    </div>
+    <script src="script.js"></script>
+
+    <div id="modalConfig" class="modal-desafio">
+    <div class="modal-contenido" style="border-color: #ffb300; box-shadow: 0 0 20px rgba(255, 179, 0, 0.2);">
+        <span id="cerrarConfig" class="cerrar-btn">&times;</span>
+        
+        <h2>Ajustes del Laboratorio</h2>
+        <p class="subtitulo-desafio">Personaliza el entorno y la experiencia</p>
+        
+        <div class="caja-reto" style="border-left-color: #ffb300; text-align: left;">
+            <div style="margin-bottom: 15px;">
+                <label style="font-size: 13px; color: #ced4da; display: block; margin-bottom: 6px;">🌐 Idioma / Language:</label>
+                <select id="selectorIdioma" style="width: 100%; padding: 8px; background: #1a2f4c; border: 1px solid #ffb300; color: white; border-radius: 6px; font-weight: bold;">
+                    <option value="es">Español</option>
+                    <option value="en">English</option>
+                </select>
+            </div>
+
+            <div>
+                <label style="font-size: 13px; color: #ced4da; display: block; margin-bottom: 6px;">🔊 Efectos de Sonido:</label>
+                <div style="display: flex; flex-direction: column; gap: 8px; background: #111e30; padding: 10px; border-radius: 6px;">
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; cursor: pointer;">
+                        <input type="checkbox" id="chkEfectos" checked> Activar sonidos globales
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <button id="btnAplicarConfig" style="background: #ffb300; color: #051329; font-weight: bold; border: none; padding: 10px; border-radius: 6px; cursor: pointer; width: 100%;">
+            Guardar y Aplicar
+        </button>
+    </div>
+</div>
+
+<div id="modalLogin" class="modal-desafio" style="display: flex;"> <div class="modal-contenido" style="max-width: 400px;">
+        <h2 id="lblLoginTitulo" style="font-size: 16px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px;">Acceso al Laboratorio</h2>
+        <p class="subtitulo-desafio" id="lblLoginSub">Identifícate con tu nombre y carrera para personalizar tus reportes</p>
+        
+        <div class="caja-reto" style="border-left-color: #2196f3; text-align: left; padding: 12px;">
+            <div style="margin-bottom: 12px;">
+                <label style="font-size: 11px; color: #ced4da; display: block; margin-bottom: 4px; font-weight: bold; text-transform: uppercase;">Nombre del Estudiante:</label>
+                <input type="text" id="txtCorreo" placeholder="Ingresa tu nombre (Ej. Sandy)" 
+                       style="width: 100%; padding: 8px; background: #1a2f4c; border: 1px solid #2196f3; color: white; border-radius: 4px; font-size: 13px;">
+            </div>
+            <div>
+                <label style="font-size: 11px; color: #ced4da; display: block; margin-bottom: 4px; font-weight: bold; text-transform: uppercase;">Selecciona tu Carrera:</label>
+                <select id="txtPassword" style="width: 100%; padding: 8px; background: #1a2f4c; border: 1px solid #2196f3; color: white; border-radius: 4px; font-size: 13px; font-weight: bold;">
+                    <option value="ING">Ingeniería Civil / Industrial / Sistemas (ING)</option>
+                    <option value="ARQ">Arquitectura (ARQ)</option>
+                    <option value="LIC">Licenciatura en Ciencias / Educación (LIC)</option>
+                    <option value="TEC">Tecnología / Técnico Superior (TEC)</option>
+                    <option value="MED">Medicina / Ciencias de la Salud (MED)</option>
+                </select>
+            </div>
+        </div>
+
+        <button id="btnIniciarSesion" style="background: #2196f3; color: white; font-weight: bold; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-size: 13px; width: 100%; text-transform: uppercase; letter-spacing: 0.5px;">
+            Ingresar al Simulador
+        </button>
+    </div>
+</div>
+
+<div id="modalInfo" class="modal-desafio">
+    <div class="modal-contenido" style="max-width: 500px; text-align: left;">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #2196f3; padding-bottom: 8px;">
+            <h2 style="font-size: 15px; font-weight: 900; color: #fff; margin: 0; text-transform: uppercase; letter-spacing: 0.5px;">
+                <i class="fas fa-info-circle" style="color: #00e676; margin-right: 6px;"></i> Guía Teórica y Uso
+            </h2>
+            <span class="cerrar-btn" id="cerrarInfo" style="position: static; font-size: 24px; line-height: 1; color: #aaa; cursor: pointer;">&times;</span>
+        </div>
+        
+        <div class="modal-body">
+            
+            <h3 style="color: #00e676; font-size: 12px; margin-bottom: 6px; text-transform: uppercase; font-weight: 800; letter-spacing: 0.5px;">
+                Conceptos Físicos Clave
+            </h3>
+            <p style="font-size: 12.5px; color: #ced4da; margin-bottom: 12px; line-height: 1.5;">
+                Cuando un objeto se coloca sobre un plano inclinado, la gravedad se descompone en dos componentes esenciales:
+            </p>
+            
+            <ul style="font-size: 12.5px; color: #ced4da; margin-left: 15px; margin-bottom: 15px; line-height: 1.7; list-style-type: square;">
+                <li style="margin-bottom: 8px;">
+                    <b>Fuerza Paralela (Fp):</b> Empuja el cuerpo rampa abajo.<br>
+                    <span class="formula-codigo">Fp = m &middot; g &middot; sen(&theta;)</span>
+                </li>
+                <li style="margin-bottom: 8px;">
+                    <b>Fuerza Normal (N):</b> Reacción perpendicular de la superficie.<br>
+                    <span class="formula-codigo">N = m &middot; g &middot; cos(&theta;)</span>
+                </li>
+                <li style="margin-bottom: 8px;">
+                    <b>Fuerza de Fricción Estática (Ff):</b> Se opone al deslizamiento. Su límite máximo es:<br>
+                    <span class="formula-codigo">Ff max = &mu; &middot; N</span>
+                </li>
+                <li style="margin-bottom: 8px;">
+                    <b>Ángulo Crítico (&theta;c):</b> Se alcanza cuando el movimiento es inminente y la fuerza paralela supera a la fricción máxima (<span style="color: #ffb300;">Fp &gt; Ff max</span>):<br>
+                    <span class="formula-codigo">&theta;c = arctan(&mu;)</span>
+                </li>
+            </ul>
+
+            <div style="border-top: 1px dashed rgba(255,255,255,0.15); margin: 15px 0;"></div>
+
+            <h3 style="color: #2196f3; font-size: 12px; margin-bottom: 6px; text-transform: uppercase; font-weight: 800; letter-spacing: 0.5px;">
+                ¿Cómo usar el Simulador?
+            </h3>
+            <ul style="font-size: 12.5px; color: #ced4da; margin-left: 15px; line-height: 1.6; list-style-type: disc; padding-bottom: 5px;">
+                <li style="margin-bottom: 6px;"><b>Variables:</b> Cambia el objeto, su masa, el planeta o arrastra el coeficiente de fricción (<span style="color: #2196f3;">&mu;</span>).</li>
+                <li style="margin-bottom: 6px;"><b>Inclinación:</b> Mueve el ángulo (<span style="color: #2196f3;">&theta;</span>) para ver cambiar los vectores de fuerza en tiempo real.</li>
+                <li style="margin-bottom: 6px;"><b>Simulación:</b> Al pasar al estado <b style="color: #ef5350;">"DESLIZANDO"</b>, usa el botón <b>Iniciar Simulación</b> para activar el movimiento físico y el cronómetro digital.</li>
+            </ul>
+        </div>
+
+    </div>
+</div>

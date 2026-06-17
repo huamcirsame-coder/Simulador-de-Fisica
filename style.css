@@ -1,0 +1,546 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: #020b18;
+    color: white;
+    overflow-x: hidden;
+    padding: 10px;
+}
+
+header {
+    background: #051833;
+    padding: 8px 25px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    border: 1px solid #0b284d;
+    position: relative;
+}
+
+header h1 { font-size: 20px; font-weight: 900; letter-spacing: 1px; }
+header h2 { font-size: 12px; color: #ffc107; margin-top: 2px; }
+
+.header-icons {
+    position: absolute;
+    right: 25px;
+    top: 15px;
+    display: flex;
+    gap: 12px;
+    font-size: 14px;
+    color: #a4c2e6;
+}
+
+.main-container {
+    display: grid;
+    grid-template-columns: 240px 1fr 240px;
+    gap: 10px;
+    margin-bottom: 10px;
+    max-width: 1440px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.card {
+    background: #ffffff;
+    color: #051b38;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.card h3 { font-size: 11px; font-weight: 800; color: #617d98; text-transform: uppercase; }
+
+.card select, .card input[type="number"] {
+    width: 100%;
+    padding: 6px 10px;
+    border: 1px solid #c8d7e6;
+    border-radius: 6px;
+    background: #f1f6fc;
+    font-size: 12px;
+    font-weight: bold;
+    color: #051b38;
+    margin-top: 4px;
+}
+
+.card input[type="range"] { width: 100%; margin-top: 6px; }
+
+.botones { display: flex; flex-direction: column; gap: 6px; }
+.botones button {
+    padding: 10px;
+    font-size: 12px;
+    font-weight: bold;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+#iniciar { background: #10a360; }
+#pausar { background: #e09916; }
+#reiniciar { background: #be2525; }
+
+.simulation-area {
+    background: #73b3f5;
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #0a2140;
+    height: 440px;
+}
+
+.clima { display: flex; background: rgba(3, 14, 31, 0.85); padding: 6px; gap: 6px; z-index: 10; }
+.clima button {
+    background: #0d233e;
+    border: none;
+    color: white;
+    padding: 5px 12px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.clima button.active { background: white; color: #0d233e; }
+
+.escenario {
+    flex: 1;
+    position: relative;
+    background-image: url('assets/fondo-montañas.jpg');
+    background-size: cover;
+    background-position: center bottom;
+}
+
+#cientifico { position: absolute; left: 15px; bottom: -5px; height: 250px; z-index: 5; }
+
+#contenedorPlano {
+    position: absolute;
+    bottom: 50px;
+    left: 170px;
+    width: 440px;
+    height: 150px;
+}
+
+#plano {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 16px;
+    background-image: url('assets/asfalto.jpg');
+    background-size: cover;
+    transform-origin: left bottom;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+    z-index: 8;
+}
+
+#contenedorPlano::before {
+    content: "";
+    position: absolute;
+    bottom: -50px;
+    left: 0;
+    width: 100%;
+    height: 50px;
+    background: #37474f;
+    z-index: 2;
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+#objetoContenedor {
+    position: absolute;
+    left: 0px;
+    top: -102px; 
+    width: 115px;
+    height: 115px;
+    z-index: 12;
+    transform-origin: bottom center;
+}
+
+/* CORRECCIÓN: Se le asigna un z-index alto al objeto visual para que se posicione por delante de los vectores */
+#objetoVisual { 
+    width: 100%; 
+    height: 100%;
+    display: block; 
+    object-fit: contain;
+    object-position: bottom center;
+    margin-top: 6px; 
+    position: relative;
+    z-index: 15; 
+}
+
+/* CORRECCIÓN: El contenedor de fuerzas se envía al fondo relativo dentro del objeto */
+.sistema-fuerzas {
+    position: absolute;
+    top: 88%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    z-index: 5; 
+}
+
+.vector {
+    position: absolute;
+    transform-origin: bottom center;
+    bottom: 0;
+    left: -2px;
+    width: 4px;
+    height: 55px;
+}
+
+.vector::after {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: -5px;
+    width: 0;
+    height: 0;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+}
+
+/* CORRECCIÓN: Textos explicativos de las fuerzas un poco más pequeños y compactos */
+.vector .label {
+    position: absolute;
+    font-size: 11px;
+    font-weight: 900;
+    font-family: Arial, sans-serif;
+    text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff;
+}
+
+.v-normal { background: #0056b3; transform: rotate(0deg); }
+.v-normal::after { border-bottom: 8px solid #0056b3; }
+.v-normal .label { color: #0056b3; top: -22px; left: -4px; }
+
+.v-friccion { background: #10a360; transform: rotate(-90deg); }
+.v-friccion::after { border-bottom: 8px solid #10a360; }
+.v-friccion .label { color: #10a360; top: -32px; left: -5px; transform: rotate(90deg); }
+
+.v-paralela { background: #aa00ff; transform: rotate(90deg); }
+.v-paralela::after { border-bottom: 8px solid #aa00ff; }
+.v-paralela .label { color: #aa00ff; top: -32px; left: -5px; transform: rotate(-90deg); }
+
+.v-peso { background: #be2525; transform-origin: top center; top: 0; bottom: auto; }
+.v-peso::after { top: auto; bottom: -8px; border-top: 8px solid #be2525; }
+.v-peso .label { color: #be2525; bottom: -22px; left: -4px; }
+
+.transportador {
+    position: absolute;
+    right: 15px;
+    bottom: 12px;
+    background: #071529;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid #132e52;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 20;
+}
+.dial {
+    width: 60px;
+    height: 30px;
+    border: 2px solid #ffb300;
+    border-bottom: none;
+    border-radius: 30px 30px 0 0;
+    position: relative;
+}
+#aguja {
+    position: absolute;
+    width: 2px;
+    height: 25px;
+    background: #ffb300;
+    bottom: 0;
+    left: calc(50% - 1px);
+    transform-origin: bottom center;
+}
+.angulo-digital span { font-size: 8px; color: #8bb2db; display: block; text-align: center;}
+#anguloDisplay { font-size: 18px; font-weight: 900; color: #00e676; text-align: center; }
+
+.estado-contenedor { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px;}
+#indicadorColor { width: 10px; height: 10px; border-radius: 50%; }
+#indicadorColor.estable { background: #10a360; box-shadow: 0 0 6px #10a360; }
+#indicadorColor.desliza { background: #e53935; box-shadow: 0 0 6px #e53935; }
+#estadoTexto { font-weight: bold; font-size: 13px; }
+
+.contenedor-barra-riesgo { position: relative; margin-top: 4px; }
+.labels-riesgo { display: flex; justify-content: space-between; font-size: 9px; color: #617d98; font-weight: bold; }
+.barra-riesgo { height: 8px; background: linear-gradient(90deg, #10a360, #fbc02d, #e53935); border-radius: 4px; }
+.puntero-riesgo { position: absolute; bottom: -3px; left: 10%; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 8px solid #fff; transition: left 0.2s ease; }
+
+.seccion-inferior {
+    background: #041226;
+    border-radius: 10px;
+    padding: 10px;
+    border: 1px solid #0b2447;
+    max-width: 1440px;
+    margin-left: auto;
+    margin-right: auto;
+}
+.datos { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 10px; }
+.dato { background: #091e38; padding: 6px; border-radius: 6px; text-align: center; border-left: 3px solid white; }
+.dato span { font-size: 9px; font-weight: bold; display: block; color: #a4c2e6; }
+.dato p { font-size: 15px; font-weight: bold; margin-top: 2px; }
+
+.block-w { border-left-color: #e53935; }
+.block-n { border-left-color: #2196f3; }
+.block-ff { border-left-color: #00e676; }
+.block-fp { border-left-color: #ba68c8; }
+.block-cr { border-left-color: #ffb300; }
+
+.dashboard-split { display: grid; grid-template-columns: 1fr 300px; gap: 10px; }
+.grafica-panel, .guia-panel { background: #06172e; padding: 8px; border-radius: 6px; border: 1px solid #0e2b52; }
+.grafica-panel h3, .guia-panel h3 { font-size: 11px; margin-bottom: 6px; letter-spacing: 0.5px; color: #a4c2e6; }
+.wrapper-canvas { background: #071933; border-radius: 4px; padding: 4px; height: 120px; position: relative; }
+.wrapper-canvas canvas { max-height: 100% !important; width: 100% !important; }
+.lista-pasos { display: flex; flex-direction: column; gap: 5px; }
+.paso-item { display: flex; align-items: center; gap: 8px; background: #0a2244; padding: 6px; border-radius: 4px; }
+.paso-item i { color: #2196f3; font-size: 12px; width: 15px; text-align: center; }
+.paso-item p { font-size: 10px; color: #cfd8dc; }
+
+@media (max-width: 1000px) {
+    .main-container, .dashboard-split { grid-template-columns: 1fr; }
+    .datos { grid-template-columns: repeat(2, 1fr); }
+}
+
+
+/* --- ESTILOS DEL MODAL DE LA COPA --- */
+.modal-desafio {
+    display: none; /* Oculto por defecto */
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-contenido {
+    background: #111e30;
+    color: white;
+    padding: 25px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 450px;
+    border: 2px solid #2196f3;
+    box-shadow: 0 0 20px rgba(33, 150, 243, 0.3);
+    position: relative;
+    text-align: center;
+}
+
+.cerrar-btn {
+    position: absolute;
+    right: 15px;
+    top: 10px;
+    font-size: 28px;
+    cursor: pointer;
+    color: #aaa;
+}
+.cerrar-btn:hover { color: white; }
+
+.subtitulo-desafio { font-size: 13px; color: #8a9bb4; margin-bottom: 15px; }
+
+.tarjeta-puntuacion {
+    background: #1a2f4c;
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 16px;
+    border: 1px solid #00e676;
+    margin-bottom: 15px;
+}
+.tarjeta-puntuacion strong { color: #00e676; font-size: 20px; }
+
+.caja-reto {
+    background: #09111c;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 5px solid #ffb300;
+    text-align: left;
+    margin-bottom: 20px;
+}
+.caja-reto h3 { margin: 0 0 8px 0; color: #ffb300; font-size: 15px; }
+.caja-reto p { margin: 0; font-size: 14px; line-height: 1.4; }
+
+.zona-respuesta { margin-top: 15px; }
+.zona-respuesta label { display: block; font-size: 13px; margin-bottom: 8px; color: #ced4da; }
+
+.input-grupo-reto {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 15px;
+}
+.input-grupo-reto input {
+    background: #1a2f4c;
+    border: 1px solid #2196f3;
+    color: white;
+    padding: 8px;
+    border-radius: 4px;
+    width: 100px;
+    text-align: center;
+    font-size: 16px;
+}
+#btnVerificarReto {
+    background: #00e676;
+    color: #051329;
+    font-weight: bold;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    width: 100%;
+    transition: background 0.2s;
+}
+#btnVerificarReto:hover { background: #00b35c; }
+
+.feedback-oculto { display: none; margin-top: 15px; font-weight: bold; padding: 8px; border-radius: 4px; font-size: 13px; }
+.correcto { display: block !important; background: rgba(0, 230, 118, 0.15); color: #00e676; border: 1px solid #00e676; }
+.incorrecto { display: block !important; background: rgba(239, 83, 80, 0.15); color: #ef5350; border: 1px solid #ef5350; }
+/* --- ESTILOS DEL HISTORIAL DE RETOS --- */
+.contenedor-historial {
+    background: #071933;
+    border-radius: 6px;
+    padding: 6px;
+    max-height: 110px; /* Evita que crezca de más y deforme el panel */
+    overflow-y: auto;  /* Agrega barra de scroll si hay muchos datos */
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.historial-vacio {
+    font-size: 11px;
+    color: #617d98;
+    text-align: center;
+    font-style: italic;
+    padding: 10px 0;
+}
+
+.item-historial {
+    font-size: 11px;
+    padding: 5px 8px;
+    border-radius: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+}
+
+/* Colores para identificar rápido los resultados */
+.item-historial.log-correcto {
+    background: rgba(0, 230, 118, 0.1);
+    border-left: 3px solid #00e676;
+    color: #a2f2c9;
+}
+
+.item-historial.log-incorrecto {
+    background: rgba(239, 83, 80, 0.1);
+    border-left: 3px solid #ef5350;
+    color: #f7b1b0;
+}
+
+.item-historial span {
+    font-size: 10px;
+    opacity: 0.8;
+}
+
+
+
+#txtCorreo::placeholder, #txtPassword::placeholder {
+    color: #617d98;
+}
+#txtCorreo:focus, #txtPassword:focus {
+    outline: none;
+    border-color: #00e676 !important;
+}
+/* --- ESTILOS COMPLEMENTARIOS PARA EL MODAL TEÓRICO --- */
+.modal-body::-webkit-scrollbar {
+    width: 6px;
+}
+.modal-body::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 4px;
+}
+.modal-body::-webkit-scrollbar-thumb {
+    background: #2196f3;
+    border-radius: 4px;
+}
+.modal-body h4 {
+    font-size: 14px;
+    letter-spacing: 0.5px;
+}
+/* ==================================================================== */
+/* MODAL DE INFORMACIÓN (CORREGIDO Y OPTIMIZADO)                        */
+/* ==================================================================== */
+
+/* Fondo oscuro y centrado del modal teórico */
+#modalInfo {
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
+    display: none; /* Se controla desde el JS pasando a 'flex' */
+    align-items: center;
+    justify-content: center;
+}
+
+/* Cuerpo con Scrollbar interno estilizado */
+.modal-body {
+    max-height: 350px;
+    overflow-y: auto;
+    padding-right: 8px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.modal-body::-webkit-scrollbar {
+    width: 6px;
+}
+.modal-body::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 4px;
+}
+.modal-body::-webkit-scrollbar-thumb {
+    background: #00e676; /* Verde característico */
+    border-radius: 4px;
+}
+
+/* Formato para resaltar visualmente las fórmulas físicas */
+.formula-codigo {
+    color: #ffb300;
+    font-family: monospace;
+    font-size: 13px;
+    font-weight: bold;
+    background: rgba(255, 179, 0, 0.08);
+    padding: 2px 6px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-top: 4px;
+}
+
+/* Opciones del selector de carreras dentro del login */
+#txtPassword option {
+    background: #111e30;
+    color: white;
+    padding: 8px;
+}
+
